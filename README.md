@@ -1,122 +1,73 @@
 <div align="center">
 
-# Weather Markov Chain Simulator
+# Nuvem de Markov
 
-  <p align="center">
-    <strong>Simulador Estocástico de Previsão do Tempo Baseado em Cadeias de Markov</strong>
-  </p>
+**O tempo de amanhã depende do tempo de hoje.**
 
-  <!-- BADGES / SHIELDS -->
-  <p align="center">
-    <img src="https://img.shields.io/badge/Python-3873A9?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-    <img src="https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy" />
-    <img src="https://img.shields.io/badge/Status-Conclu%C3%ADdo-brightgreen?style=for-the-badge" alt="Status" />
-    <img src="https://img.shields.io/badge/AI%20%26%20Data-Markov%20Chains-FF6F00?style=for-the-badge" alt="Markov Chains" />
-  </p>
+Simulador que sorteia uma sequência de dias de sol, nuvem e chuva<br>
+com uma cadeia de Markov.
+
+[Wiki](docs/wiki/Home.md) · [Como funciona](#como-funciona) · [Rodar no computador](#rodar-no-computador)
+
+![Python](https://img.shields.io/badge/Python_3-1c5cab?logo=python&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-1c5cab?logo=numpy&logoColor=white)
+![Cadeia de Markov](https://img.shields.io/badge/cadeia_de_Markov-1c5cab)
+
+<img src="docs/imagens/matriz.webp" width="760" alt="Matriz: de ensolarado, 80% segue ensolarado, 15% nublado, 5% chuvoso; de nublado, 20%, 60% e 20%; de chuvoso, 25%, 25% e 50%">
+
+<sub>As probabilidades são um exemplo didático, não dados meteorológicos.</sub>
 
 </div>
 
----
+## A ideia
 
-> [!NOTE]
-> **Contexto do Projeto:**  
-> Projeto desenvolvido durante o programa **Tech Builder**, focado na implementação prática de **Processos Estocásticos** e **Cadeias de Markov**, aplicando probabilidade condicional para simulação e modelagem temporal de dados climáticos.
+Em uma cadeia de Markov, o próximo estado depende só do atual, não de como se chegou até ele. Aqui há três estados e uma tabela com a chance de passar de um para outro. Com isso já dá para simular quantos dias você quiser.
 
----
+## Como funciona
 
-## 📄 Contexto e Conceito
-
-A **Cadeia de Markov** é um modelo estocástico que descreve uma sequência de eventos onde a probabilidade do próximo estado depende exclusivamente do **estado atual** (Propriedade de Markov / Ausência de Memória).
-
-Neste projeto, o modelo prevê a evolução diária do clima alternando entre 3 estados possíveis:
-* ☀️ **Ensolarado**
-* ☁️ **Nublado**
-* 🌧️ **Chuvoso**
-
-A transição diária é guiada por uma **Matriz de Transição Estocástica** $P$, onde cada elemento $P_{i,j}$ representa a probabilidade de transitar do estado $i$ para o estado $j$.
-
----
-
-## 📊 Matriz de Transição de Probabilidades
-
-A dinâmica das transições climáticas do modelo é regida pela seguinte distribuição condicional:
-
-| Estado Atual ($t$) \ Próximo Estado ($t+1$) | Ensolarado | Nublado | Chuvoso |
-| :--- | :---: | :---: | :---: |
-| **Ensolarado** | $80\%$ | $15\%$ | $5\%$ |
-| **Nublado** | $20\%$ | $60\%$ | $20\%$ |
-| **Chuvoso** | $25\%$ | $25\%$ | $50\%$ |
-
-> **Validação Estocástica:**  
-> A soma das probabilidades de cada linha da matriz é igual a $1.0$ ($100\%$), respeitando o axioma de distribuição de probabilidade.
-
----
-
-## ⚙️ Arquitetura e Funcionamento do Código
-
-A simulação é executada em Python utilizando a biblioteca **NumPy** para sorteio estocástico vetorial:
-
-1. **Mapeamento de Estados:** Indexação dos estados discretos para consulta rápida na matriz.
-2. **Amostragem Aleatória Ponderada (`np.random.choice`):** A cada iteração do loop, o próximo estado do clima é escolhido respeitando o vetor de probabilidades da linha referente ao clima do dia atual.
-3. **Propagação Temporal:** O estado escolhido torna-se a nova referência para a transição do dia seguinte.
-
----
-
-## 💻 Instruções de Execução
-
-### Pré-requisitos
-* Python 3.8+ instalado.
-* Biblioteca `numpy` instalada.
-
-```bash
-# Instalação das dependências
-pip install numpy
+```mermaid
+stateDiagram-v2
+  direction LR
+  Ensolarado --> Nublado: 15%
+  Ensolarado --> Chuvoso: 5%
+  Nublado --> Ensolarado: 20%
+  Nublado --> Chuvoso: 20%
+  Chuvoso --> Ensolarado: 25%
+  Chuvoso --> Nublado: 25%
 ```
 
-### Executando no Terminal
+O programa começa em um dia de sol, pega a linha da tabela correspondente, sorteia o dia seguinte com esses pesos e repete até completar 15 dias. O que falta para 100% em cada estado é a chance de o tempo não mudar.
+
+<table>
+  <tr>
+    <td width="38%"><img src="docs/imagens/terminal.webp" alt="Execução com 15 dias simulados"></td>
+    <td><b>Uma execução.</b> Como há sorteio, cada vez sai uma sequência diferente.<br><br><img src="docs/imagens/longo-prazo.webp" alt="No longo prazo: 52,2% ensolarado, 30,4% nublado e 17,4% chuvoso"><br><b>No longo prazo.</b> Com muitos dias, as proporções se aproximam destas, seja qual for o primeiro dia.</td>
+  </tr>
+</table>
+
+## Rodar no computador
 
 ```bash
-# 1. Clone o repositório
-git clone [https://github.com/SEU_USUARIO/NuvemDeMarkov.git](https://github.com/SEU_USUARIO/NuvemDeMarkov.git)
-
-# 2. Acesse a pasta do projeto
+git clone https://github.com/victorsitta/NuvemDeMarkov.git
 cd NuvemDeMarkov
-
-# 3. Execute o script principal
+pip install numpy
 python index.py
 ```
 
----
+Para mudar o primeiro dia, a quantidade de dias ou as chances, edite `initial_state`, `num_days` e `transition_matrix` no começo do `index.py`.
 
-## 📈 Saída Esperada no Terminal
+## Documentação
 
-```text
---- PREVISÃO DO TEMPO (CADEIA DE MARKOV) ---
-Estado Inicial: Ensolarado
+| Página | O que tem |
+| --- | --- |
+| [A matemática](docs/wiki/01-a-matematica.md) | Matriz, previsão para vários dias e longo prazo |
+| [Código e ajustes](docs/wiki/02-codigo-e-ajustes.md) | As funções, o que mudar e os limites |
 
-Dia 01: Ensolarado
-Dia 02: Nublado
-Dia 03: Nublado
-Dia 04: Nublado
-Dia 05: Nublado
-Dia 06: Nublado
-Dia 07: Ensolarado
-Dia 08: Ensolarado
-Dia 09: Nublado
-Dia 10: Nublado
-Dia 11: Ensolarado
-Dia 12: Ensolarado
-Dia 13: Ensolarado
-Dia 14: Ensolarado
-Dia 15: Ensolarado
-```
+## Em que pé está
+
+- **Pronto:** a simulação no terminal.
+- **É um estudo:** não prevê o tempo de verdade. Para isso, as chances teriam de vir de dados históricos, e estação do ano e região teriam de entrar na conta.
 
 ---
 
-<img width="658" height="361" alt="image" src="https://github.com/user-attachments/assets/e22679ae-d6e7-4c74-9b63-158e8a87b5c3" />
-
-
-
-<div align="center">
-  <p>Desenvolvido por <strong>João Victor Sitta</strong> durante o programa <strong>Tech Builder</strong> 🚀</p>
-</div>
+Projeto de João Victor Sitta no programa Tech Builder. Licença [MIT](LICENSE).
